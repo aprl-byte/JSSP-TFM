@@ -1,0 +1,53 @@
+{
+ "beta": 128,
+ "threads": 2,
+ "per_size": 5000,
+ "epochs": 20,
+ "steps": [
+  {
+   "size": "10x10",
+   "seconds": 1.4945669174194336,
+   "gb": null,
+   "estimated": false,
+   "failed_full": false
+  },
+  {
+   "size": "15x10",
+   "seconds": 3.366453170776367,
+   "gb": null,
+   "estimated": false,
+   "failed_full": false
+  },
+  {
+   "size": "15x15",
+   "seconds": 5.139892816543579,
+   "gb": null,
+   "estimated": false,
+   "failed_full": false
+  },
+  {
+   "size": "20x10",
+   "seconds": 5.993073225021362,
+   "gb": null,
+   "estimated": false,
+   "failed_full": false
+  },
+  {
+   "size": "20x15",
+   "seconds": 9.29348111152649,
+   "gb": null,
+   "estimated": false,
+   "failed_full": false
+  },
+  {
+   "size": "20x20",
+   "seconds": 14.190143823623657,
+   "gb": null,
+   "estimated": false,
+   "failed_full": false
+  }
+ ],
+ "epoch_hours": 54.83001536793179,
+ "total_days": 45.691679473276494,
+ "machine": "portatil del autor, Windows 11, 16 GB (memoria no medida en Windows)"
+}

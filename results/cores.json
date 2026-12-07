@@ -1,0 +1,64 @@
+{
+ "rows": [
+  {
+   "workers": 2,
+   "n_inst": 242,
+   "gap_all": 7.856260919271489,
+   "gap_orlib": 2.458962763174624,
+   "gap_ta": 7.6558544759958735,
+   "gap_dmu": 13.588897972546391,
+   "gap_gt1000": 7.78254920720322,
+   "pct_optimal": 19.00826446280992,
+   "mean_seconds": 8.412115511161657,
+   "better_than_base": 0,
+   "worse_than_base": 0,
+   "lgbm_beats": 15
+  },
+  {
+   "workers": 4,
+   "n_inst": 242,
+   "gap_all": 7.607401655683643,
+   "gap_orlib": 2.1989409465590652,
+   "gap_ta": 6.637716573424507,
+   "gap_dmu": 14.120758964795474,
+   "gap_gt1000": 6.842061178700708,
+   "pct_optimal": 22.31404958677686,
+   "mean_seconds": 8.059486322724048,
+   "better_than_base": 122,
+   "worse_than_base": 69,
+   "lgbm_beats": 13
+  },
+  {
+   "workers": 6,
+   "n_inst": 242,
+   "gap_all": 7.977891899289423,
+   "gap_orlib": 2.176054713068032,
+   "gap_ta": 6.923375383315329,
+   "gap_dmu": 14.979291531140444,
+   "gap_gt1000": 6.792788795128222,
+   "pct_optimal": 22.31404958677686,
+   "mean_seconds": 8.059704720658397,
+   "better_than_base": 111,
+   "worse_than_base": 80,
+   "lgbm_beats": 12
+  },
+  {
+   "workers": 8,
+   "n_inst": 242,
+   "gap_all": 8.333318956656552,
+   "gap_orlib": 2.1099201650615758,
+   "gap_ta": 7.538070441447599,
+   "gap_dmu": 15.507551233250354,
+   "gap_gt1000": 7.5579363668891855,
+   "pct_optimal": 22.31404958677686,
+   "mean_seconds": 8.08133708181635,
+   "better_than_base": 100,
+   "worse_than_base": 92,
+   "lgbm_beats": 18
+  }
+ ],
+ "cpu_count": 12,
+ "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+ "system": "Windows-11-10.0.26200-SP0",
+ "time_limit": 10.0
+}

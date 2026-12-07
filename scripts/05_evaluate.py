@@ -61,6 +61,10 @@ def main():
     ap.add_argument("--cpsat", action="store_true")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--jobs", type=int, default=2)
+    ap.add_argument("--cpsat-all", action="store_true",
+                    help="con --cpsat: resuelve las 242 instancias (no solo el subconjunto de 68)")
+    ap.add_argument("--workers", type=int, default=2, help="hilos de CP-SAT (2 en la memoria)")
+    ap.add_argument("--time-limit", type=float, default=10.0, help="límite de CP-SAT en segundos")
     ap.add_argument("--tau", type=float, default=0.1,
                     help="umbral del híbrido; 0.1 (no el óptimo en validación, que fue 0.0 = sin reserva)")
     a = ap.parse_args()
@@ -69,14 +73,17 @@ def main():
     (ROOT / "results").mkdir(exist_ok=True)
     if a.cpsat:
         sel = [i for i in insts if i.name[:2] in ("ft", "ab", "or", "la") or i.name in [f"ta{k:02d}" for k in range(1, 11)]]
+        if a.cpsat_all:
+            sel = insts
         rows = []
         for i in sel:
-            cm, opt, secs, _ = solve_cpsat(i, 10.0, workers=2, seed=0)
-            rows.append(dict(method="CPSAT10", instance=i.name, family=i.family, size=i.size, n=i.n, m=i.m,
+            cm, opt, secs, _ = solve_cpsat(i, a.time_limit, workers=a.workers, seed=0)
+            rows.append(dict(method=f"CPSAT{a.time_limit:g}" + ("" if a.workers == 2 else f"_w{a.workers}"), instance=i.name, family=i.family, size=i.size, n=i.n, m=i.m,
                              makespan=cm, bks=i.bks, seconds=secs, optimal=opt,
                              gap_pct=100 * (cm / i.bks - 1)))
             print(rows[-1], flush=True)
-        pd.DataFrame(rows).to_csv(ROOT / "results/eval_cpsat.csv", index=False)
+            out = ("eval_cpsat_all" if a.cpsat_all else "eval_cpsat") + ("" if a.workers == 2 else f"_w{a.workers}") + ".csv"
+            pd.DataFrame(rows).to_csv(ROOT / "results" / out, index=False)
         return
     tr = json.loads((ROOT / "results/training.json").read_text())
     tau, fb = a.tau, tr["best_classic_val"]

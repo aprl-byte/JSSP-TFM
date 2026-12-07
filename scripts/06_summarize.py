@@ -161,6 +161,38 @@ for ax, nme in zip(axs.ravel(), names):
 for ax in axs[-1]: ax.set_xlabel("Tiempo")
 fig.tight_layout(); fig.savefig(FIG / "fig_ft06_gantt.png"); plt.close(fig)
 
+# 2b) Qué es ft06: datos de la instancia y un plan óptimo (Figura del capítulo 1)
+st_opt = plans["CP-SAT"].copy()
+# desplazar cada operación al primer instante posible (mismo orden por máquina, plan semiactivo)
+_ops = sorted(((st_opt[j, k], j, k) for j in range(ft.n) for k in range(ft.m)))
+_jend, _mend = [0] * ft.n, [0] * ft.m
+for _, j, k in _ops:
+    mk = ft.machines[j, k]; st_opt[j, k] = max(_jend[j], _mend[mk])
+    _jend[j] = _mend[mk] = st_opt[j, k] + ft.times[j, k]
+cmap = plt.get_cmap("tab10")
+fig, (axa, axb) = plt.subplots(1, 2, figsize=(9.6, 3.3), gridspec_kw=dict(width_ratios=[1, 1.55]))
+axa.axis("off"); axa.set_xlim(0, ft.m); axa.set_ylim(ft.n, -0.9)
+for k in range(ft.m):
+    axa.text(k + .5, -.45, f"Op. {k+1}", ha="center", va="center", fontsize=8, fontweight="bold")
+for j in range(ft.n):
+    axa.text(-.08, j + .5, f"Trabajo {j+1}", ha="right", va="center", fontsize=8, color=cmap(j), fontweight="bold")
+    for k in range(ft.m):
+        axa.add_patch(plt.Rectangle((k + .04, j + .06), .92, .88, fc=cmap(j), alpha=.22, ec=cmap(j)))
+        axa.text(k + .5, j + .5, f"M{ft.machines[j, k] + 1} · {ft.times[j, k]}", ha="center", va="center", fontsize=8)
+axa.set_title("(a) Datos: máquina · duración de cada operación", fontsize=9, pad=14)
+for j in range(ft.n):
+    for k in range(ft.m):
+        mk = ft.machines[j, k]
+        axb.barh(mk, ft.times[j, k], left=st_opt[j, k], color=cmap(j), edgecolor="white", height=.8)
+        if ft.times[j, k] >= 3:
+            axb.text(st_opt[j, k] + ft.times[j, k] / 2, mk, str(j + 1), ha="center", va="center", fontsize=7, color="white")
+cmx = (st_opt + ft.times).max()
+axb.axvline(cmx, color="k", lw=.8, ls="--"); axb.text(cmx + .5, -.6, f"makespan {cmx:.0f}", fontsize=8, va="center")
+axb.set_yticks(range(ft.m)); axb.set_yticklabels([f"M{k+1}" for k in range(ft.m)]); axb.invert_yaxis(); axb.grid(axis="y", alpha=0)
+axb.set_xlabel("Tiempo"); axb.set_title("(b) Plan óptimo (CP-SAT): cada color es un trabajo", fontsize=9, pad=14)
+axb.set_xlim(0, cmx + 9)
+fig.tight_layout(); fig.savefig(FIG / "fig_ft06_instancia.png", bbox_inches="tight"); plt.close(fig)
+
 # 3) Convergencia LightGBM
 fig, ax = plt.subplots(figsize=(5.6, 3.2))
 c = tr["lgbm_curve"]
@@ -208,13 +240,25 @@ for m in ["FIFO", "MWKR", "MOPNR", "LR", "LGBM", "ENS"]:
 ax.set_xlabel("Nº de operaciones (n × m)"); ax.set_ylabel("Gap medio (%)"); ax.legend(ncol=3, fontsize=8)
 fig.tight_layout(); fig.savefig(FIG / "fig_gap_tamano.png"); plt.close(fig)
 
-# 8) Tiempo frente a calidad
+# 8) Tiempo frente a calidad (CP-SAT y SPN en las 242 instancias si existen esos resultados)
+OFF = {"FIFO": (4, -10), "MWKR": (-34, -10), "MOPNR": (4, 4), "RF": (-14, 6), "ENS": (5, -9), "HYB": (5, 3)}
 fig, ax = plt.subplots(figsize=(6.4, 3.8))
 for m in ORDER:
-    ax.scatter(d[d.method == m].seconds.mean() * 1000, d[d.method == m].gap_pct.mean(), color=COL[m], s=45, edgecolor="k", lw=.4)
-    ax.annotate(m, (d[d.method == m].seconds.mean() * 1000, d[d.method == m].gap_pct.mean()), xytext=(4, 3), textcoords="offset points", fontsize=8)
-if cs is not None:
-    ax.scatter(cs.seconds.mean() * 1000, cs.gap_pct.mean(), marker="s", color="k"); ax.annotate("CP-SAT 10 s*", (cs.seconds.mean() * 1000, cs.gap_pct.mean()), xytext=(-60, 6), textcoords="offset points", fontsize=8)
+    x, y = d[d.method == m].seconds.mean() * 1000, d[d.method == m].gap_pct.mean()
+    ax.scatter(x, y, color=COL[m], s=45, edgecolor="k", lw=.4)
+    ax.annotate(m, (x, y), xytext=OFF.get(m, (4, 3)), textcoords="offset points", fontsize=8)
+cs_all = ROOT / "results/eval_cpsat_all.csv"
+cs_plot, cs_lab = (pd.read_csv(cs_all), "CP-SAT 10 s") if cs_all.exists() else (cs, "CP-SAT 10 s*")
+if cs_plot is not None:
+    x, y = cs_plot.seconds.mean() * 1000, cs_plot.gap_pct.mean()
+    ax.scatter(x, y, marker="s", color="k"); ax.annotate(cs_lab, (x, y), xytext=(-62, 6), textcoords="offset points", fontsize=8)
+spn = ROOT / "results/eval_corsini.csv"
+if spn.exists():
+    sp = pd.read_csv(spn)
+    if len(sp) == d.instance.nunique():
+        x, y = sp.seconds.mean() * 1000, sp.gap_pct.mean()
+        ax.scatter(x, y, marker="D", color="#777777", edgecolor="k", lw=.4)
+        ax.annotate("SPN (grafos)", (x, y), xytext=(-30, -13), textcoords="offset points", fontsize=8)
 ax.set_xscale("log"); ax.set_xlabel("Tiempo medio por instancia (ms, escala log.)"); ax.set_ylabel("Gap medio (%)")
 fig.tight_layout(); fig.savefig(FIG / "fig_pareto.png"); plt.close(fig)
 
